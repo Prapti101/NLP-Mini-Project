@@ -1,0 +1,5 @@
+__pycache__/
+.ipynb_checkpoints/
+preprocess.py
+data/scraped_reviews.csv
+data/user_reviews.csv
