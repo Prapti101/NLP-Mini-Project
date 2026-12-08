@@ -4,10 +4,9 @@ import joblib
 import re
 import os
 import html
-import nltk
 from nltk.tokenize import wordpunct_tokenize
 from nltk.stem import PorterStemmer
-from nltk.sentiment.vader import SentimentIntensityAnalyzer
+from nltk.sentiment.vader import SentimentIntensityAnalyzer, VaderConstants
 from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
 
 st.set_page_config(page_title="CS2 Review Radar", page_icon="🎯", layout="centered")
@@ -30,6 +29,16 @@ def clean_text(text):
     return " ".join(tokens)
 
 
+# VADER that reads its dictionary from our own file (data/vader_lexicon.txt),
+# so it works on any computer without NLTK downloads
+class Vader(SentimentIntensityAnalyzer):
+    def __init__(self, path):
+        with open(path, encoding="utf-8") as f:
+            self.lexicon_file = f.read()
+        self.lexicon = self.make_lex_dict()
+        self.constants = VaderConstants()
+
+
 # ---------------- load models once (cached, so they are not reloaded on every click) ----------------
 @st.cache_resource
 def load_models():
@@ -37,8 +46,7 @@ def load_models():
     tfidf = joblib.load(os.path.join(FOLDER, "vectorizer.pkl"))         # TF-IDF
     lda = joblib.load(os.path.join(FOLDER, "lda.pkl"))                  # LDA topic model
     lda_cv = joblib.load(os.path.join(FOLDER, "lda_vectorizer.pkl"))    # LDA word counts
-    nltk.data.path.insert(0, os.path.join(FOLDER, "nltk_data"))         # VADER file is inside the project
-    vader = SentimentIntensityAnalyzer()
+    vader = Vader(os.path.join(FOLDER, "data", "vader_lexicon.txt"))   # VADER sentiment dictionary
     vader.lexicon.update({"cheater": -2.0, "cheaters": -2.0, "hacker": -2.0, "hackers": -2.0,
                           "lagging": -1.5, "laggy": -1.5, "crashing": -2.0, "crashes": -2.0,
                           "buggy": -1.5, "unplayable": -2.5, "uninstall": -1.5, "uninstalled": -1.5,
