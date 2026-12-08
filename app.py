@@ -259,7 +259,7 @@ def show_result(text):
     label, conf, method = predict(text)
     kind = "pos" if label == "Positive" else "neg"
     if method == "VADER":
-        strength, score_text = abs(conf), f"<b>{conf:+.2f}</b> (from −1 very negative to +1 very positive)"
+        strength, score_text = abs(conf), f"<b>{conf:+.2f}</b>"
     else:
         strength, score_text = conf, f"<b>{conf * 100:.1f}%</b> confidence"
     t, matched = find_topic(text)
