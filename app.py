@@ -259,9 +259,9 @@ def show_result(text):
     label, conf, method = predict(text)
     kind = "pos" if label == "Positive" else "neg"
     if method == "VADER":
-        strength, how = abs(conf), f"VADER sentiment dictionary · score <b>{conf:+.2f}</b> (−1 to +1)"
+        strength, score_text = abs(conf), f"<b>{conf:+.2f}</b> (from −1 very negative to +1 very positive)"
     else:
-        strength, how = conf, f"ML model (Logistic Regression) · confidence <b>{conf * 100:.1f}%</b>"
+        strength, score_text = conf, f"<b>{conf * 100:.1f}%</b> confidence"
     t, matched = find_topic(text)
     if t is None:
         topic = "No clear topic" + (f" (only matched: {', '.join(map(readable, matched))})" if matched else "")
@@ -277,7 +277,7 @@ def show_result(text):
       <div class="verdict">{label}</div>
       <div class="meter"><div style="width:{strength * 100:.0f}%"></div></div>
       <div class="rows">
-        <span class="k">Decided by</span><span class="v">{how}</span>
+        <span class="k">Score</span><span class="v">{score_text}</span>
         <span class="k">Cleaned text</span><span class="v">{html.escape(cleaned) or "—"}</span>
         <span class="k">Topic</span><span class="v">{topic}</span>
       </div>
@@ -363,7 +363,6 @@ if file is not None:
         # reviews with no English words cannot be judged, so mark them "Unclear" instead of guessing
         up["sentiment"] = [("Unclear" if clean_text(r) == "" and res[2] == "ML model" else res[0])
                            for r, res in zip(up["review"], results)]
-        up["decided_by"] = [("-" if s == "Unclear" else res[2]) for s, res in zip(up["sentiment"], results)]
         up["topic"] = [("-" if t is None else TOPIC_NAMES[t]) for t, _ in (find_topic(str(r)) for r in up["review"])]
         p = (up["sentiment"] == "Positive").sum()
         n = (up["sentiment"] == "Negative").sum()
